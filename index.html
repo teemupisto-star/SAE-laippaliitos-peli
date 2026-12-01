@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAE-laippaliitos – Mittaus, Pulttijako ja Asennus (3000 / 6000 psi)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #475569;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #020617;
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 18px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      color: #fdba74;
+    }
+
+    .diagram-box {
+      position: relative;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+
+    .diagram-box img {
+      max-width: 100%;
+      max-height: 330px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .caliper-readout {
+      margin-top: 12px;
+      background: #020617;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .caliper-val {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #475569;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    th {
+      background: #0f172a;
+      color: #fdba74;
+    }
+
+    tr.code61 { background: rgba(34, 197, 94, 0.08); }
+    tr.code62 { background: rgba(249, 115, 22, 0.10); }
+
+    .flange-pad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 260px;
+      margin: 14px auto;
+      background: #0f172a;
+      padding: 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+    }
+
+    .bolt-btn {
+      height: 58px;
+      border-radius: 50%;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 2px solid #94a3b8;
+      background: #1e293b;
+    }
+
+    .bolt-btn.done {
+      background: var(--ok);
+      color: #020617;
+      border-color: #bbf7d0;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid var(--ok);
+      color: #bbf7d0;
+    }
+
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid var(--err);
+      color: #fecaca;
+    }
+
+    .feedback.warn {
+      display: block;
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid var(--warn);
+      color: #fef08a;
+    }
+
+    .score-bar {
+      display: flex;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SAE-laippaliitoksen tunnistus, pulttijako ja asennus</h1>
+  <div class="score-bar">
+    <span class="badge" id="taskCounter">Työmääräys 1 / 6</span>
+    <span class="badge" id="scoreDisplay">Virheettömät: 0</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- VASEN SARAKE: Poikkileikkauskuva, työntömitta ja SAE-taulukko -->
+  <div class="card">
+    <h2>1. Mittaa laippaliitin ja vastakappaleen pulttijako</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+      Mittaa työntömitalla laipan ulkohalkaisija <strong>D</strong>, laippakauluksen paksuus sekä vastakappaleen <strong>pulttijako (L1 &times; L2)</strong>.
+    </p>
+
+    <div class="diagram-box" id="diagramContainer">
+      <img src="laippaliitin.jpeg" alt="SAE-laippaliittimen poikkileikkaus mittoineen A, B ja D" id="fittingImg" onerror="handleImgFallback(this)" />
+    </div>
+
+    <div class="btn-row">
+      <button type="button" onclick="measure('D')">Mittaa halkaisija D</button>
+      <button type="button" onclick="measure('T')">Mittaa kauluksen paksuus</button>
+      <button type="button" onclick="measure('B')">Mittaa pulttijako (L1 &times; L2)</button>
+      <button type="button" onclick="measure('A')">Mittaa pituus A</button>
+    </div>
+
+    <div class="caliper-readout">
+      <span id="caliperLabel">Valitse mittauskohde yltä</span>
+      <span class="caliper-val" id="caliperValue">---.-- mm</span>
+    </div>
+
+    <h2 style="margin-top:16px;">SAE J518 / Manuli -vertailutaulukko</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Koko (Dash)</th>
+            <th>3000 psi D</th>
+            <th>3000 psi Paksuus</th>
+            <th>3000 psi Pulttijako</th>
+            <th>6000 psi D</th>
+            <th>6000 psi Paksuus</th>
+            <th>6000 psi Pulttijako</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="code61">
+            <td><strong>3/4" (-12)</strong></td>
+            <td>38,0 mm</td><td>6,73 mm</td><td>47,6 &times; 22,2</td>
+            <td>41,3 mm</td><td>8,76 mm</td><td>50,8 &times; 23,8</td>
+          </tr>
+          <tr class="code62">
+            <td><strong>1" (-16)</strong></td>
+            <td>44,5 mm</td><td>8,00 mm</td><td>52,4 &times; 26,2</td>
+            <td>47,6 mm</td><td>9,53 mm</td><td>57,2 &times; 27,8</td>
+          </tr>
+          <tr class="code61">
+            <td><strong>1 1/4" (-20)</strong></td>
+            <td>50,8 mm</td><td>8,00 mm</td><td>58,7 &times; 30,2</td>
+            <td>54,0 mm</td><td>10,29 mm</td><td>66,7 &times; 31,8</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OIKEA SARAKE: Asennusvalinnat, O-rengas ja ristikiristys -->
+  <div class="card">
+    <h2>2. Valitse komponentit ja valmistele tiivistys</h2>
+    <div id="workOrderDesc" style="background:#0f172a; padding:10px 12px; border-radius:6px; border-left:4px solid var(--accent); font-size:0.89rem;">
+      Ladataan työmääräystä...
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label for="selSize">Laipan nimelliskoko (tuuma / dash)</label>
+        <select id="selSize">
+          <option value="">-- Valitse koko --</option>
+          <option value="3/4">3/4" (-12)</option>
+          <option value="1">1" (-16)</option>
+          <option value="1 1/4">1 1/4" (-20)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="selPressure">Paineluokka ja standardi</label>
+        <select id="selPressure">
+          <option value="">-- Valitse paineluokka --</option>
+          <option value="3000">3000 psi (SAE Code 61 / ISO 6162-1)</option>
+          <option value="6000">6000 psi (SAE Code 62 / ISO 6162-2)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="selBoltPattern">Varmistettu pulttijako L1 &times; L2 (mm)</label>
+        <select id="selBoltPattern">
+          <option value="">-- Valitse pulttijako --</option>
+          <option value="47.6x22.2">47,6 &times; 22,2 mm (3/4" Code 61)</option>
+          <option value="50.8x23.8">50,8 &times; 23,8 mm (3/4" Code 62)</option>
+          <option value="52.4x26.2">52,4 &times; 26,2 mm (1" Code 61)</option>
+          <option value="57.2x27.8">57,2 &times; 27,8 mm (1" Code 62)</option>
+          <option value="58.7x30.2">58,7 &times; 30,2 mm (1 1/4" Code 61)</option>
+          <option value="66.7x31.8">66,7 &times; 31,8 mm (1 1/4" Code 62)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="selFlangeHalf">Laipan puolikkaat (Flange halves)</label>
+        <select id="selFlangeHalf">
+          <option value="">-- Valitse laipan puolikkaat --</option>
+          <option value="3000">Code 61 (3000 psi) puolikkaat</option>
+          <option value="6000">Code 62 (6000 psi) puolikkaat</option>
+        </select>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <label for="selOringPrep">O-renkaan valinta ja asennustapa</label>
+        <select id="selOringPrep">
+          <option value="">-- Valitse O-renkaan asennustapa --</option>
+          <option value="lubed">90 Shore NBR O-rengas + uran puhdistus ja kevyt voitelu järjestelmäöljyllä</option>
+          <option value="dry">90 Shore NBR O-rengas asennettuna täysin kuivana (ilman voitelua)</option>
+          <option value="silicone">O-rengas + silikonitiivistemassa laippapintaan varmuuden vuoksi</option>
+          <option value="copper">Kuparialuslevy O-renkaan tilalle korkeassa paineessa</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="primary" id="btnVerifyParts" onclick="verifyParts()">Tarkista valinnat ja siirry kiristykseen</button>
+    </div>
+
+    <div id="phase1Feedback" class="feedback"></div>
+
+    <!-- VAIHE 2: RISTIKIRISTYS -->
+    <div id="torqueSection" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+      <h2>3. Kiristä laipparuuvit ristiin (Nollavirhe-kiristys)</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        Klikkaa ruuveja <strong>ristiin</strong> (esim. 1 &rarr; 4 &rarr; 2 &rarr; 3), jotta laippa painuu tasaisesti eikä O-rengas leikkaannu tai laippa jää vinoon.
+      </p>
+
+      <div class="flange-pad">
+        <button type="button" class="bolt-btn" id="bolt1" onclick="tightenBolt(1)">Ruuvi 1<br>(Ylä-vasen)</button>
+        <button type="button" class="bolt-btn" id="bolt2" onclick="tightenBolt(2)">Ruuvi 2<br>(Ylä-oikea)</button>
+        <button type="button" class="bolt-btn" id="bolt3" onclick="tightenBolt(3)">Ruuvi 3<br>(Ala-vasen)</button>
+        <button type="button" class="bolt-btn" id="bolt4" onclick="tightenBolt(4)">Ruuvi 4<br>(Ala-oikea)</button>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="button" onclick="resetBolts()">Löysää ruuvit ja aloita kiristys alusta</button>
+      </div>
+
+      <div id="phase2Feedback" class="feedback"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:16px; justify-content:flex-end;">
+      <button type="button" class="primary" id="btnNextTask" style="display:none;" onclick="nextTask()">Seuraava työmääräys &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let imgFallbackStep = 0;
+  function handleImgFallback(img) {
+    const alternatives = ["laippaliitin.jpg", "laippaliitin.png"];
+    if (imgFallbackStep < alternatives.length) {
+      img.src = alternatives[imgFallbackStep];
+      imgFallbackStep++;
+    } else {
+      img.style.display = "none";
+      const box = document.getElementById("diagramContainer");
+      box.innerHTML = "<p style='color:#0f172a; font-weight:bold; padding:20px;'>Kuvatiedostoa <code>laippaliitin.jpeg</code> ei löytynyt samasta kansiosta.</p>";
+    }
+  }
+
+  const tasks = [
+    {
+      desc: "Työkoneen pääpumpun painelinjan suora laippaliitin. Mittaa liitin, pulttijako ja valmistele O-rengas.",
+      size: "3/4",
+      pressure: "6000",
+      D: "41.30",
+      T: "8.76",
+      bolt: "50.8x23.8",
+      boltDisp: "50.8 x 23.8",
+      A: "66.00"
+    },
+    {
+      desc: "Kaivinkoneen paluulinjan / matalapainepiirin suora letkuliitin (Manuli M23311 -sarja).",
+      size: "1",
+      pressure: "3000",
+      D: "44.50",
+      T: "8.00",
+      bolt: "52.4x26.2",
+      boltDisp: "52.4 x 26.2",
+      A: "64.50"
+    },
+    {
+      desc: "Metsäkoneen ajovoimansiirron korkeapainelinjan laippaliitin (pystyasennus pumpun kylkeen).",
+      size: "1 1/4",
+      pressure: "6000",
+      D: "54.00",
+      T: "10.29",
+      bolt: "66.7x31.8",
+      boltDisp: "66.7 x 31.8",
+      A: "82.00"
+    },
+    {
+      desc: "Kuormaimen sylinterilinjan suora laippaliitin. Varmista paineluokka ja pulttijako mittaamalla!",
+      size: "3/4",
+      pressure: "3000",
+      D: "38.00",
+      T: "6.73",
+      bolt: "47.6x22.2",
+      boltDisp: "47.6 x 22.2",
+      A: "58.00"
+    },
+    {
+      desc: "Kallionporauslaitteen syöttölinjan korkeapaineliitin.",
+      size: "1",
+      pressure: "6000",
+      D: "47.60",
+      T: "9.53",
+      bolt: "57.2x27.8",
+      boltDisp: "57.2 x 27.8",
+      A: "73.00"
+    },
+    {
+      desc: "Teollisuushydrauliikan pumppuyksikön 3000 psi linjan laippaliitin.",
+      size: "1 1/4",
+      pressure: "3000",
+      D: "50.80",
+      T: "8.00",
+      bolt: "58.7x30.2",
+      boltDisp: "58.7 x 30.2",
+      A: "70.50"
+    }
+  ];
+
+  let currentIdx = 0;
+  let cleanPasses = 0;
+  let hadErrorInTask = false;
+  let tightenedOrder = [];
+
+  const diagonalPartner = { 1: 4, 4: 1, 2: 3, 3: 2 };
+
+  function loadTask() {
+    const t = tasks[currentIdx];
+    document.getElementById("taskCounter").textContent = `Työmääräys ${currentIdx + 1} / ${tasks.length}`;
+    document.getElementById("workOrderDesc").textContent = t.desc;
+    document.getElementById("caliperLabel").textContent = "Valitse mittauskohde yltä";
+    document.getElementById("caliperValue").textContent = "---.-- mm";
+
+    document.getElementById("selSize").value = "";
+    document.getElementById("selPressure").value = "";
+    document.getElementById("selBoltPattern").value = "";
+    document.getElementById("selFlangeHalf").value = "";
+    document.getElementById("selOringPrep").value = "";
+
+    const fb1 = document.getElementById("phase1Feedback");
+    fb1.className = "feedback";
+    fb1.textContent = "";
+
+    document.getElementById("torqueSection").style.display = "none";
+    document.getElementById("btnNextTask").style.display = "none";
+    document.getElementById("btnVerifyParts").disabled = false;
+
+    hadErrorInTask = false;
+    resetBolts();
+  }
+
+  function measure(dim) {
+    const t = tasks[currentIdx];
+    const lbl = document.getElementById("caliperLabel");
+    const val = document.getElementById("caliperValue");
+
+    if (dim === "D") {
+      lbl.textContent = "Laipan ulkohalkaisija (D):";
+      val.textContent = `${t.D} mm`;
+    } else if (dim === "T") {
+      lbl.textContent = "Laippakauluksen paksuus:";
+      val.textContent = `${t.T} mm`;
+    } else if (dim === "B") {
+      lbl.textContent = "Vastakappaleen pulttijako (L1 x L2):";
+      val.textContent = `${t.boltDisp} mm`;
+    } else if (dim === "A") {
+      lbl.textContent = "Asennuspituus (A):";
+      val.textContent = `${t.A} mm`;
+    }
+  }
+
+  function verifyParts() {
+    const t = tasks[currentIdx];
+    const size = document.getElementById("selSize").value;
+    const pressure = document.getElementById("selPressure").value;
+    const bolt = document.getElementById("selBoltPattern").value;
+    const half = document.getElementById("selFlangeHalf").value;
+    const oring = document.getElementById("selOringPrep").value;
+    const fb1 = document.getElementById("phase1Feedback");
+
+    if (!size || !pressure || !bolt || !half || !oring) {
+      fb1.className = "feedback warn";
+      fb1.textContent = "Täytä kaikki viisi asennusvalintaa ennen tarkistusta.";
+      return;
+    }
+
+    if (size !== t.size) {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = `Väärä nimelliskoko! Mittaa halkaisija D (${t.D} mm) ja vertaa sitä SAE-taulukkoon.`;
+      return;
+    }
+
+    if (pressure !== t.pressure) {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = `Väärä paineluokka! Koko ${t.size}" halkaisijalla D = ${t.D} mm ja paksuudella ${t.T} mm on ${t.pressure} psi.`;
+      return;
+    }
+
+    if (bolt !== t.bolt) {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = `Väärä pulttijako! Mittaa vastakappaleen ruuvien keskietäisyydet (${t.boltDisp} mm).`;
+      return;
+    }
+
+    if (half !== t.pressure) {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = "Vaaratilanne: Sekoitit 3000 psi ja 6000 psi laipan puolikkaat! Pulttijako ei osu vastakappaleen kierteisiin.";
+      return;
+    }
+
+    if (oring === "dry") {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = "Asennusvirhe: Kuiva O-rengas ei pysy urassa pystyasennuksessa ja voi leikkaantua laipan väliin. Voitele O-rengas kevyesti järjestelmäöljyllä!";
+      return;
+    }
+
+    if (oring === "silicone") {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = "Kielletty menetelmä: Silikonitiivistemassa ei kuulu hydrauliikkaan – irtoavat murut tukkivat venttiilit ja suodattimet.";
+      return;
+    }
+
+    if (oring !== "lubed") {
+      hadErrorInTask = true;
+      fb1.className = "feedback err";
+      fb1.textContent = "Väärä tiivistys: SAE-laippaliitoksessa käytetään aina 90 Shore O-rengasta kevyesti voideltuna.";
+      return;
+    }
+
+    fb1.className = "feedback ok";
+    fb1.textContent = `Oikein! ${t.size}" (${t.pressure} psi, pulttijako ${t.boltDisp} mm) ja kevyesti voideltu O-rengas ovat valmiina. Kiristä ruuvit ristiin.`;
+    document.getElementById("btnVerifyParts").disabled = true;
+    document.getElementById("torqueSection").style.display = "block";
+  }
+
+  function tightenBolt(num) {
+    if (tightenedOrder.includes(num)) return;
+
+    const fb2 = document.getElementById("phase2Feedback");
+
+    if (tightenedOrder.length === 1) {
+      const first = tightenedOrder[0];
+      if (num !== diagonalPartner[first]) {
+        hadErrorInTask = true;
+        fb2.className = "feedback err";
+        fb2.textContent = `Virheellinen kiristysjärjestys! Kiristit vierekkäisen ruuvin (${first} -> ${num}). Laippa kallistuu ja O-rengas voi leikkaantua. Aloita kiristys ristiin (1 -> 4 tai 2 -> 3).`;
+        return;
+      }
+    }
+
+    tightenedOrder.push(num);
+    const btn = document.getElementById(`bolt${num}`);
+    btn.classList.add("done");
+    btn.disabled = true;
+    btn.innerHTML = `Ruuvi ${num}<br>&#10003; Kiristetty (${tightenedOrder.length}.)`;
+
+    if (tightenedOrder.length < 4) {
+      fb2.className = "feedback warn";
+      fb2.textContent = `Kiristetty ${tightenedOrder.length} / 4 ruuvia (${tightenedOrder.join(" -> ")}). Jatka ristikiristystä.`;
+    } else {
+      if (!hadErrorInTask) {
+        cleanPasses++;
+        document.getElementById("scoreDisplay").textContent = `Virheettömät: ${cleanPasses}`;
+      }
+      fb2.className = "feedback ok";
+      fb2.textContent = `Asennus valmis! Pulttijako tarkistettu, O-rengas voideltu ja ristikiristys (${tightenedOrder.join(" -> ")}) suoritettu virheettä.`;
+      const nextBtn = document.getElementById("btnNextTask");
+      nextBtn.style.display = "inline-block";
+      if (currentIdx === tasks.length - 1) {
+        nextBtn.textContent = "Aloita kierros alusta";
+      }
+    }
+  }
+
+  function resetBolts() {
+    tightenedOrder = [];
+    const labels = {
+      1: "Ruuvi 1<br>(Ylä-vasen)",
+      2: "Ruuvi 2<br>(Ylä-oikea)",
+      3: "Ruuvi 3<br>(Ala-vasen)",
+      4: "Ruuvi 4<br>(Ala-oikea)"
+    };
+    for (let i = 1; i <= 4; i++) {
+      const btn = document.getElementById(`bolt${i}`);
+      btn.classList.remove("done");
+      btn.disabled = false;
+      btn.innerHTML = labels[i];
+    }
+    const fb2 = document.getElementById("phase2Feedback");
+    fb2.className = "feedback";
+    fb2.textContent = "";
+  }
+
+  function nextTask() {
+    currentIdx = (currentIdx + 1) % tasks.length;
+    if (currentIdx === 0) {
+      cleanPasses = 0;
+      document.getElementById("scoreDisplay").textContent = `Virheettömät: 0`;
+    }
+    loadTask();
+  }
+
+  loadTask();
+</script>
+</body>
+</html>
